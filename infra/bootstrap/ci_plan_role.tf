@@ -13,8 +13,6 @@ data "aws_iam_policy_document" "ci_plan_trust" {
       values   = ["sts.amazonaws.com"]
     }
 
-    # StringLike とワイルドカードにしない。タグや環境つきのジョブなど、想定していない起動元まで、
-    # 状態ファイルを読めるこのロールを引き受けられるようになる。
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
@@ -52,8 +50,6 @@ data "aws_iam_policy_document" "ci_plan" {
     ]
   }
 
-  # AWS 管理の ReadOnlyAccess にも、Get* の一律指定にもしない。
-  # テーブルの項目、キューの中身、ログの本文、パラメータの値まで読めてしまう。
   statement {
     sid = "ReadAppConfig"
     actions = [

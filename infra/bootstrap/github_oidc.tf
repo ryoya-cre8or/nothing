@@ -4,7 +4,10 @@ resource "aws_iam_openid_connect_provider" "github" {
 }
 
 locals {
-  # 名前だけの repo:ryoya-cre8or/nothing では一致しない。
-  # このリポジトリのトークンは、所有者とリポジトリの ID を添えた形で出る。
-  github_sub_prefix = "repo:ryoya-cre8or@81786482/nothing@1513291354"
+  github_owner         = "ryoya-cre8or"
+  github_owner_id      = 81786482
+  github_repository    = "nothing"
+  github_repository_id = 1513291354
+
+  github_sub_prefix = "repo:${local.github_owner}@${local.github_owner_id}/${local.github_repository}@${local.github_repository_id}"
 }

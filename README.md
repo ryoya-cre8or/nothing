@@ -1,0 +1,24 @@
+# NOTHING
+
+この先には何もない。
+
+払って得られるのは、もっと払う権利だけのサブスクリプションです。
+
+## 構成
+
+| 場所 | 中身 |
+| --- | --- |
+| `cmd/api` | API 用の Lambda |
+| `.github/workflows` | CI |
+
+## 開発
+
+```bash
+make test
+```
+
+```bash
+make build
+```
+
+`make build` は、Lambda の `provided.al2023` と arm64 向けの実行ファイルを `dist/` に出します。

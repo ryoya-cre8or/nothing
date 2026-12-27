@@ -13,12 +13,15 @@ data "aws_iam_policy_document" "ci_plan_trust" {
       values   = ["sts.amazonaws.com"]
     }
 
-    # StringLike とワイルドカードにしない。main への push や環境つきのジョブまで、
+    # StringLike とワイルドカードにしない。タグや環境つきのジョブなど、想定していない起動元まで、
     # 状態ファイルを読めるこのロールを引き受けられるようになる。
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["${local.github_sub_prefix}:pull_request"]
+      values = [
+        "${local.github_sub_prefix}:pull_request",
+        "${local.github_sub_prefix}:ref:refs/heads/main",
+      ]
     }
   }
 }
@@ -38,14 +41,46 @@ data "aws_iam_policy_document" "ci_plan" {
     ]
   }
 
-  # AWS 管理の ReadOnlyAccess は付けない。あとで SSM に置く秘密の値まで読めてしまう。
   statement {
-    sid     = "ReadBootstrapIam"
+    sid     = "ReadIam"
     actions = ["iam:Get*", "iam:List*"]
     resources = [
       aws_iam_openid_connect_provider.github.arn,
-      aws_iam_role.ci_plan.arn,
+      aws_iam_policy.app_boundary.arn,
+      local.ci_roles_arn,
+      local.app_roles_arn,
     ]
+  }
+
+  # AWS 管理の ReadOnlyAccess にも、Get* の一律指定にもしない。
+  # テーブルの項目、キューの中身、ログの本文、パラメータの値まで読めてしまう。
+  statement {
+    sid = "ReadAppConfig"
+    actions = [
+      "apigateway:GET",
+      "cloudfront:Get*",
+      "cloudfront:List*",
+      "dynamodb:Describe*",
+      "dynamodb:List*",
+      "lambda:Get*",
+      "lambda:List*",
+      "logs:Describe*",
+      "logs:List*",
+      "sqs:GetQueueAttributes",
+      "sqs:GetQueueUrl",
+      "sqs:List*",
+      "ssm:DescribeParameters",
+      "ssm:ListTagsForResource",
+      "wafv2:Get*",
+      "wafv2:List*",
+    ]
+    resources = ["*"]
+  }
+
+  statement {
+    sid       = "ReadAppBuckets"
+    actions   = ["s3:Get*", "s3:List*"]
+    resources = ["arn:aws:s3:::nothing-app-*"]
   }
 }
 

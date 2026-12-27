@@ -6,7 +6,6 @@ on:
 
 permissions: {}
 
-# 途中で取り消さない。apply の最中に止めると、状態ファイルと実物がずれる。
 concurrency:
   group: deploy
   cancel-in-progress: false
@@ -58,7 +57,6 @@ jobs:
 
   apply:
     needs: plan
-    # 変更が無いときは動かさない。動かすと、Go だけの変更でも毎回承認を求められる。
     if: needs.plan.outputs.changed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -85,6 +83,5 @@ jobs:
           allowed-account-ids: ${{ secrets.AWS_ACCOUNT_ID }}
           mask-aws-account-id: true
       - run: terraform init -lockfile=readonly
-      # plan のジョブが作った plan をファイルで受け取らない。
-      # 公開リポジトリの成果物は誰でも落とせて、plan のファイルには設定がそのまま入る。
+      # plan のファイルを成果物で受け渡さない。公開リポジトリの成果物は誰でも落とせる。
       - run: terraform apply -auto-approve

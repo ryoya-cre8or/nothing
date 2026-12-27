@@ -53,14 +53,11 @@ jobs:
           role-duration-seconds: 900
           allowed-account-ids: ${{ secrets.AWS_ACCOUNT_ID }}
           mask-aws-account-id: true
-      # フォルダごとにジョブを分けない。チェックの名前が変わり、main の必須のチェックから外れる。
       - run: |
           for stack in bootstrap app; do
             echo "::group::${stack}"
             terraform -chdir="${stack}" init -lockfile=readonly
             terraform -chdir="${stack}" validate
-            # ロックを取らない。取るにはバケットへの書き込みが要り、
-            # plan 用のロールを読み取りだけに保てなくなる。
             terraform -chdir="${stack}" plan -lock=false
             echo "::endgroup::"
           done

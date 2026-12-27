@@ -1,0 +1,23 @@
+name: Comment on merged PR
+description: このコミットとしてマージされた PR にコメントする。PR を経ていないコミットでは何もしない。
+
+inputs:
+  body:
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        BODY: ${{ inputs.body }}
+      run: |
+        merged_pr=$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" \
+          --jq 'map(select(.merge_commit_sha == env.GITHUB_SHA)) | .[0].number // empty')
+
+        if [ -z "$merged_pr" ]; then
+          exit 0
+        fi
+
+        gh pr comment "$merged_pr" --repo "$GITHUB_REPOSITORY" --body "$BODY"

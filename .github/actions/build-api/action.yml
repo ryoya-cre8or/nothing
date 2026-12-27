@@ -1,0 +1,13 @@
+name: Build API
+description: Lambda に載せる API の実行ファイルを dist/api/bootstrap に作る。
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+      with:
+        go-version-file: go.mod
+        cache: false
+    - shell: bash
+      working-directory: ${{ github.workspace }}
+      run: make build

@@ -1,4 +1,3 @@
-# CI が作るロールに付けさせる上限。CI から変えられないよう、本体ではなくここに置く。
 data "aws_iam_policy_document" "app_boundary" {
   statement {
     sid       = "Logs"

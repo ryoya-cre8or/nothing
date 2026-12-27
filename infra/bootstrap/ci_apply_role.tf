@@ -19,7 +19,6 @@ data "aws_iam_policy_document" "ci_apply_trust" {
       values   = ["${local.github_sub_prefix}:environment:production"]
     }
 
-    # sub にはブランチが入らない。GitHub の環境の設定を誤っても main 以外を通さないよう、ここでも見る。
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:ref"
@@ -72,7 +71,6 @@ data "aws_iam_policy_document" "ci_apply" {
     resources = ["*"]
   }
 
-  # s3:* を全バケットに広げない。状態ファイルのバケットまで書き換えられるようになる。
   statement {
     sid       = "ManageAppBuckets"
     actions   = ["s3:*"]
@@ -91,7 +89,6 @@ data "aws_iam_policy_document" "ci_apply" {
     resources = ["*"]
   }
 
-  # 上限なしでロールを作れると、何でもできるロールを Lambda に持たせて、CI 自身の絞り込みを抜けられる。
   statement {
     sid = "ChangeAppRolesOnlyWithBoundary"
     actions = [
@@ -149,7 +146,6 @@ data "aws_iam_policy_document" "ci_apply" {
     resources = ["*"]
   }
 
-  # 上の Allow はここに届かない。あとで Allow を広げたときの歯止めとして残す。
   statement {
     sid         = "NeverChangeFoundation"
     effect      = "Deny"

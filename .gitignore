@@ -3,6 +3,8 @@ dist/
 .terraform/
 *.tfstate
 *.tfstate.*
+terraform.tfvars
+*.auto.tfvars
 
 .env*
 node_modules/

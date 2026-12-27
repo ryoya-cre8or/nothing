@@ -55,10 +55,11 @@ jobs:
             2) echo "changed=true" >> "$GITHUB_OUTPUT" ;;
             *) exit "$code" ;;
           esac
+          unguessable_delimiter=$(openssl rand -hex 16)
           {
-            echo "summary<<END_OF_SUMMARY"
+            echo "summary<<${unguessable_delimiter}"
             "$GITHUB_WORKSPACE/.github/scripts/summarize-plan.sh" < "$RUNNER_TEMP/plan.txt"
-            echo "END_OF_SUMMARY"
+            echo "${unguessable_delimiter}"
           } >> "$GITHUB_OUTPUT"
       - if: steps.plan.outputs.changed == 'true'
         uses: ./.github/actions/comment-on-merged-pr

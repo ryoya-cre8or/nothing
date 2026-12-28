@@ -28,7 +28,7 @@ resource "aws_apigatewayv2_integration" "api" {
 
 resource "aws_apigatewayv2_route" "get_counter" {
   api_id    = aws_apigatewayv2_api.api.id
-  route_key = "GET /counter"
+  route_key = "GET /api/counter"
   target    = "integrations/${aws_apigatewayv2_integration.api.id}"
 }
 

@@ -9,7 +9,7 @@ import (
 	"github.com/aws/aws-lambda-go/lambda"
 )
 
-const routeGetCounter = "GET /counter"
+const routeGetCounter = "GET /api/counter"
 
 type counter struct {
 	Members        int   `json:"members"`

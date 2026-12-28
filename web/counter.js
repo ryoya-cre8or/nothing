@@ -1,8 +1,12 @@
+const describeTotalAmount = (totalAmountJpy) =>
+  totalAmountJpy === 0
+    ? "まだ誰も払っていない。"
+    : `これまでに ${totalAmountJpy.toLocaleString("ja-JP")} 円が支払われた。`;
+
 const response = await fetch("/api/counter");
 
 if (response.ok) {
-  const { members, totalAmountJpy } = await response.json();
+  const { totalAmountJpy } = await response.json();
 
-  document.getElementById("members").textContent = members.toLocaleString("ja-JP");
-  document.getElementById("total-amount-jpy").textContent = totalAmountJpy.toLocaleString("ja-JP");
+  document.getElementById("total-amount").textContent = describeTotalAmount(totalAmountJpy);
 }

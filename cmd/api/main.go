@@ -12,7 +12,6 @@ import (
 const routeGetCounter = "GET /api/counter"
 
 type counter struct {
-	Members        int   `json:"members"`
 	TotalAmountJPY int64 `json:"totalAmountJpy"`
 }
 

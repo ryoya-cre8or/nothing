@@ -61,11 +61,12 @@ resource "aws_cloudfront_distribution" "site" {
     response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security_headers.id
   }
 
+  # allowed_methods に POST だけを足せない。CloudFront が選ばせる組み合わせは、GET と HEAD、それに OPTIONS を足したもの、7 つ全部の 3 通りしか無い。
   ordered_cache_behavior {
     path_pattern               = "/api/*"
     target_origin_id           = local.api_origin_id
     viewer_protocol_policy     = "https-only"
-    allowed_methods            = ["GET", "HEAD"]
+    allowed_methods            = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
     cached_methods             = ["GET", "HEAD"]
     cache_policy_id            = data.aws_cloudfront_cache_policy.caching_disabled.id
     origin_request_policy_id   = data.aws_cloudfront_origin_request_policy.all_viewer_except_host_header.id

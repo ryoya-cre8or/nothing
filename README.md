@@ -9,6 +9,7 @@
 | 場所 | 中身 |
 | --- | --- |
 | `cmd/api` | API 用の Lambda |
+| `cmd/authorizer` | API の手前で呼び出し元を確かめる Lambda オーソライザー |
 | `web` | 画面のファイル |
 | `.github/workflows` | CI |
 

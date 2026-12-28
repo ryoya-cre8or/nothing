@@ -32,6 +32,12 @@ resource "aws_apigatewayv2_route" "get_counter" {
   target    = "integrations/${aws_apigatewayv2_integration.api.id}"
 }
 
+resource "aws_apigatewayv2_route" "post_checkout_sessions" {
+  api_id    = aws_apigatewayv2_api.api.id
+  route_key = "POST /api/checkout-sessions"
+  target    = "integrations/${aws_apigatewayv2_integration.api.id}"
+}
+
 resource "aws_lambda_permission" "api_gateway" {
   statement_id  = "AllowInvokeFromApiGateway"
   action        = "lambda:InvokeFunction"

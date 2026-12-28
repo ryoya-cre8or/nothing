@@ -10,7 +10,7 @@ import (
 
 func TestHandle(t *testing.T) {
 	t.Run("会員がいないとき、カウンターは会員数 0 と累計額 0 を JSON で返す", func(t *testing.T) {
-		res, err := handle(context.Background(), events.APIGatewayV2HTTPRequest{RouteKey: "GET /counter"})
+		res, err := handle(context.Background(), events.APIGatewayV2HTTPRequest{RouteKey: "GET /api/counter"})
 		if err != nil {
 			t.Fatalf("err = %v", err)
 		}
@@ -26,7 +26,7 @@ func TestHandle(t *testing.T) {
 	})
 
 	t.Run("用意していないルートには 404 を返す", func(t *testing.T) {
-		res, err := handle(context.Background(), events.APIGatewayV2HTTPRequest{RouteKey: "POST /counter"})
+		res, err := handle(context.Background(), events.APIGatewayV2HTTPRequest{RouteKey: "POST /api/counter"})
 		if err != nil {
 			t.Fatalf("err = %v", err)
 		}

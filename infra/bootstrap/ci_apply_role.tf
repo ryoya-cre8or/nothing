@@ -160,7 +160,7 @@ data "aws_iam_policy_document" "ci_apply" {
   statement {
     sid    = "NeverStartPaidPlan"
     effect = "Deny"
-    # UpdateSubscription も塞ぐ。上の階級への変更は即時に課金が始まり、承認を挟む仕組みが AWS の文書に無い。
+    # UpdateSubscription も塞ぐ。上位のプランへの変更は即時に課金が始まり、承認を挟む仕組みが AWS の文書に無い。
     actions = [
       "pricingplanmanager:ApprovePaidSubscription",
       "pricingplanmanager:UpdateSubscription",

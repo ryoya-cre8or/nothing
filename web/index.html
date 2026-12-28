@@ -3,13 +3,22 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="description" content="この先には何もない。払って得られるのは、もっと払う権利だけ。">
     <title>NOTHING</title>
+    <link rel="stylesheet" href="/style.css">
     <script type="module" src="/counter.js"></script>
   </head>
   <body>
-    <h1>NOTHING</h1>
-    <p>この先には何もない。</p>
-    <p>払って得られるのは、もっと払う権利だけ。</p>
-    <p><output id="total-amount"></output></p>
+    <header class="masthead">
+      <h1 class="wordmark">NOTHING</h1>
+    </header>
+    <main class="hero">
+      <p class="catchphrase"><span>この先には</span><span class="void">何もない。</span></p>
+      <p class="promise"><span>払って得られるのは、</span><span>もっと払う権利だけ。</span></p>
+    </main>
+    <footer class="ledger">
+      <output id="total-amount"></output>
+    </footer>
   </body>
 </html>

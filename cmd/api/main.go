@@ -3,10 +3,14 @@ package main
 import (
 	"context"
 	"encoding/json"
+	"log"
 	"net/http"
+	"os"
 
 	"github.com/aws/aws-lambda-go/events"
 	"github.com/aws/aws-lambda-go/lambda"
+	"github.com/aws/aws-sdk-go-v2/config"
+	"github.com/aws/aws-sdk-go-v2/service/dynamodb"
 )
 
 const routeGetCounter = "GET /api/counter"
@@ -48,12 +52,15 @@ func (h handler) handle(ctx context.Context, req events.APIGatewayV2HTTPRequest)
 	}, nil
 }
 
-type nobodyPaidYet struct{}
-
-func (nobodyPaidYet) TotalAmountJPY(context.Context) (int64, error) {
-	return 0, nil
-}
-
 func main() {
-	lambda.Start(handler{totals: nobodyPaidYet{}}.handle)
+	table := os.Getenv("TABLE_NAME")
+	if table == "" {
+		log.Fatal("TABLE_NAME is not set")
+	}
+	cfg, err := config.LoadDefaultConfig(context.Background())
+	if err != nil {
+		log.Fatalf("load aws config: %v", err)
+	}
+
+	lambda.Start(handler{totals: tableTotal{db: dynamodb.NewFromConfig(cfg), table: table}}.handle)
 }

@@ -62,6 +62,8 @@ data "aws_iam_policy_document" "ci_plan" {
       "lambda:List*",
       "logs:Describe*",
       "logs:List*",
+      "pricingplanmanager:GetSubscription",
+      "pricingplanmanager:ListSubscriptions",
       "sqs:GetQueueAttributes",
       "sqs:GetQueueUrl",
       "sqs:List*",

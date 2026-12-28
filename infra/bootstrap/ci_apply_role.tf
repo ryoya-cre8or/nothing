@@ -90,6 +90,17 @@ data "aws_iam_policy_document" "ci_apply" {
   }
 
   statement {
+    sid = "SubscribeToFlatRatePlan"
+    actions = [
+      "pricingplanmanager:CancelSubscription",
+      "pricingplanmanager:CreateSubscription",
+      "pricingplanmanager:GetSubscription",
+      "pricingplanmanager:ListSubscriptions",
+    ]
+    resources = ["*"]
+  }
+
+  statement {
     sid = "ChangeAppRolesOnlyWithBoundary"
     actions = [
       "iam:AttachRolePolicy",
@@ -143,6 +154,17 @@ data "aws_iam_policy_document" "ci_apply" {
     sid       = "NeverRemoveBoundary"
     effect    = "Deny"
     actions   = ["iam:DeleteRolePermissionsBoundary"]
+    resources = ["*"]
+  }
+
+  statement {
+    sid    = "NeverStartPaidPlan"
+    effect = "Deny"
+    # UpdateSubscription も塞ぐ。上の階級への変更は即時に課金が始まり、承認を挟む仕組みが AWS の文書に無い。
+    actions = [
+      "pricingplanmanager:ApprovePaidSubscription",
+      "pricingplanmanager:UpdateSubscription",
+    ]
     resources = ["*"]
   }
 

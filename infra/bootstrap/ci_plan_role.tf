@@ -54,6 +54,7 @@ data "aws_iam_policy_document" "ci_plan" {
     sid = "ReadAppConfig"
     actions = [
       "apigateway:GET",
+      "cloudfront:DescribeFunction",
       "cloudfront:Get*",
       "cloudfront:List*",
       "dynamodb:Describe*",

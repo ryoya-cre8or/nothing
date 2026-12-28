@@ -9,7 +9,7 @@ import (
 )
 
 func TestHandle(t *testing.T) {
-	t.Run("会員がいないとき、カウンターは会員数 0 と累計額 0 を JSON で返す", func(t *testing.T) {
+	t.Run("まだ誰も払っていないとき、カウンターは累計額 0 だけを JSON で返す", func(t *testing.T) {
 		res, err := handle(context.Background(), events.APIGatewayV2HTTPRequest{RouteKey: "GET /api/counter"})
 		if err != nil {
 			t.Fatalf("err = %v", err)
@@ -20,7 +20,7 @@ func TestHandle(t *testing.T) {
 		if got := res.Headers["Content-Type"]; got != "application/json" {
 			t.Errorf("Content-Type = %q, want application/json", got)
 		}
-		if want := `{"members":0,"totalAmountJpy":0}`; res.Body != want {
+		if want := `{"totalAmountJpy":0}`; res.Body != want {
 			t.Errorf("Body = %s, want %s", res.Body, want)
 		}
 	})

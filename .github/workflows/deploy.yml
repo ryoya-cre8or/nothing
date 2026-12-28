@@ -78,7 +78,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.changed == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 45
     environment: production
     permissions:
       contents: read
@@ -100,7 +100,8 @@ jobs:
         with:
           role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/nothing-ci-apply
           aws-region: ap-northeast-1
-          role-duration-seconds: 900
+          # 認証の期限を timeout-minutes より短くしない。apply の途中で期限が切れると、反映が半分で止まる。
+          role-duration-seconds: 3600
           allowed-account-ids: ${{ secrets.AWS_ACCOUNT_ID }}
           mask-aws-account-id: true
       - run: terraform init -lockfile=readonly

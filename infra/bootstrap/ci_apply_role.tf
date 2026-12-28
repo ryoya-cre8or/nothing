@@ -100,6 +100,17 @@ data "aws_iam_policy_document" "ci_apply" {
     resources = ["*"]
   }
 
+  # pricingplanmanager の操作ではないが外さない。CreateSubscription は、利用量とプランの対象かどうかを呼び出し元の権限で確かめる。
+  statement {
+    sid = "LetFlatRatePlanCheckEligibility"
+    actions = [
+      "cloudwatch:GetMetricData",
+      "freetier:GetAccountPlanState",
+      "shield:ListProtections",
+    ]
+    resources = ["*"]
+  }
+
   statement {
     sid = "ChangeAppRolesOnlyWithBoundary"
     actions = [

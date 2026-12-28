@@ -32,3 +32,27 @@ resource "aws_s3_object" "web" {
   content_type  = local.web_content_types[regex("[^.]+$", each.value)]
   cache_control = "no-cache"
 }
+
+data "aws_iam_policy_document" "web_bucket" {
+  statement {
+    sid       = "ReadFromSiteDistributionOnly"
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.web.arn}/*"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["cloudfront.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "AWS:SourceArn"
+      values   = [aws_cloudfront_distribution.site.arn]
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "web" {
+  bucket = aws_s3_bucket.web.id
+  policy = data.aws_iam_policy_document.web_bucket.json
+}

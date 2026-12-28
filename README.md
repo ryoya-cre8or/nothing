@@ -9,6 +9,7 @@
 | 場所 | 中身 |
 | --- | --- |
 | `cmd/api` | API 用の Lambda |
+| `web` | 画面のファイル |
 | `.github/workflows` | CI |
 
 ## 開発

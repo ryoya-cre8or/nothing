@@ -21,6 +21,12 @@ make test
 ```
 
 ```bash
+make test-with-db
+```
+
+`make test-with-db` は、DynamoDB Local を Docker で起動し、DynamoDB に書き込むテストも回します。`make test` は、それらを飛ばします。
+
+```bash
 make build
 ```
 

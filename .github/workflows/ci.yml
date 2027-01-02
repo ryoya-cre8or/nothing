@@ -19,7 +19,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/build-api
-      - run: make test
+      - run: make test-with-db
 
   terraform:
     runs-on: ubuntu-latest

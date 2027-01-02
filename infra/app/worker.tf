@@ -57,7 +57,7 @@ resource "aws_lambda_function" "worker" {
   architectures = ["arm64"]
   handler       = "bootstrap"
   memory_size   = 128
-  # 10 秒より長くしない。キューの visibility timeout（60 秒）は、この 6 倍以上にするよう AWS が求めている。
+  # 10 秒より長くしない。キューの visibility timeout（60 秒）は、この 6 倍以上にするよう AWS が薦めている。
   timeout = 10
 
   filename    = data.archive_file.worker.output_path

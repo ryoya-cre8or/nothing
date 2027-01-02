@@ -9,7 +9,8 @@ locals {
 resource "random_password" "origin_verify" {
   for_each = toset(local.origin_verify_accepted_versions)
 
-  length  = 48
+  length = 48
+  # 記号を入れない。強さは長さで足りていて、記号は確認のときにシェルで解釈される。
   special = false
 }
 

@@ -39,6 +39,13 @@ type PaidInvoice struct {
 }
 
 func (l Ledger) RecordPaidInvoice(ctx context.Context, paid PaidInvoice) (counted bool, err error) {
+	if paid.EventID == "" || paid.InvoiceID == "" || paid.CustomerID == "" {
+		return false, errors.New("paid invoice lacks an id")
+	}
+	if paid.AmountJPY < 0 {
+		return false, fmt.Errorf("paid amount is negative: %d", paid.AmountJPY)
+	}
+
 	// イベントの ID だけで二重を防がない。Stripe は、同じ請求書について別々のイベントを 2 つ作ることがある。
 	// 3 つを別々に書かない。途中で失敗すると、請求書は記録済みなのに累計が増えていない、という状態が残る。
 	_, err = l.db.TransactWriteItems(ctx, &dynamodb.TransactWriteItemsInput{

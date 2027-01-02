@@ -43,6 +43,11 @@ resource "aws_cloudfront_distribution" "site" {
     origin_id   = local.api_origin_id
     domain_name = trimprefix(aws_apigatewayv2_api.api.api_endpoint, "https://")
 
+    custom_header {
+      name  = local.origin_verify_header
+      value = random_password.origin_verify[local.origin_verify_sent_version].result
+    }
+
     custom_origin_config {
       http_port              = 80
       https_port             = 443

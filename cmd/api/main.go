@@ -28,7 +28,7 @@ func (h handler) handle(ctx context.Context, req events.APIGatewayV2HTTPRequest)
 		return events.APIGatewayV2HTTPResponse{StatusCode: http.StatusNotFound}, nil
 	}
 
-	// 読めなかったときに 0 で返さない。「まだ誰も払っていない」という嘘が、キャッシュに 60 秒残る。
+	// 読めなかったときに 0 で返さない。「まだ誰も払っていない」という嘘が、キャッシュに 5 秒残る。
 	total, err := h.totals.TotalAmountJPY(ctx)
 	if err != nil {
 		return events.APIGatewayV2HTTPResponse{}, err
@@ -41,8 +41,9 @@ func (h handler) handle(ctx context.Context, req events.APIGatewayV2HTTPRequest)
 	return events.APIGatewayV2HTTPResponse{
 		StatusCode: http.StatusOK,
 		Headers: map[string]string{
-			"Content-Type":  "application/json",
-			"Cache-Control": "max-age=60",
+			"Content-Type": "application/json",
+			// max-age を 5 にしない。ブラウザが手元の応答を返すあいだは画面が読み直しても数字が変わらず、CloudFront の 5 秒と足して最大 10 秒遅れる。
+			"Cache-Control": "max-age=0, s-maxage=5",
 		},
 		Body: string(body),
 	}, nil

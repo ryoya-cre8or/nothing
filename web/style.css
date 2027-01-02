@@ -5,6 +5,7 @@
   --line: rgb(12 12 12 / 0.16);
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --enter: rise;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -66,7 +67,7 @@ body {
 
 .catchphrase span {
   display: block;
-  animation: rise 900ms var(--ease) both;
+  animation: var(--enter) 900ms var(--ease) both;
 }
 
 .catchphrase span + span {
@@ -75,9 +76,28 @@ body {
 
 @supports (-webkit-text-stroke: 1px black) and (paint-order: stroke fill) {
   .catchphrase .void {
+    width: fit-content;
     color: var(--paper);
     paint-order: stroke fill;
     -webkit-text-stroke: max(0.022em, 2px) var(--ink);
+    transition: color 900ms var(--ease);
+    animation-name: var(--enter), drain;
+    animation-duration: 900ms, 1400ms;
+    animation-timing-function: var(--ease), cubic-bezier(0.5, 0, 0.2, 1);
+    animation-delay: 140ms, 1300ms;
+    animation-fill-mode: both, backwards;
+  }
+
+  .catchphrase .void:active {
+    color: var(--ink);
+    transition-duration: 120ms;
+  }
+
+  @media (hover: hover) {
+    .catchphrase .void:hover {
+      color: var(--ink);
+      transition-duration: 120ms;
+    }
   }
 }
 
@@ -88,7 +108,7 @@ body {
   line-height: 1.7;
   letter-spacing: 0.04em;
   text-wrap: balance;
-  animation: rise 900ms 320ms var(--ease) both;
+  animation: var(--enter) 900ms 320ms var(--ease) both;
 }
 
 .promise span {
@@ -121,13 +141,20 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .catchphrase span,
-  .promise {
-    animation: none;
+@keyframes fade {
+  from {
+    opacity: 0;
   }
+}
 
-  #total-amount {
-    transition: none;
+@keyframes drain {
+  from {
+    color: var(--ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --enter: fade;
   }
 }

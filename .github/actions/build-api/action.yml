@@ -1,5 +1,5 @@
 name: Build API
-description: Lambda に載せる API の実行ファイルを dist/api/bootstrap に作る。
+description: Lambda に載せる実行ファイルを dist/ の下に作る。
 
 runs:
   using: composite

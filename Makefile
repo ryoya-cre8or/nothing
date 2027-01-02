@@ -9,3 +9,4 @@ build_lambda := GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -buildv
 build:
 	$(build_lambda) -o dist/api/bootstrap ./cmd/api
 	$(build_lambda) -o dist/authorizer/bootstrap ./cmd/authorizer
+	$(build_lambda) -o dist/webhook/bootstrap ./cmd/webhook

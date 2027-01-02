@@ -66,6 +66,18 @@ resource "aws_cloudfront_distribution" "site" {
     response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security_headers.id
   }
 
+  # /api/* のほうを CachingOptimized にしない。Cache-Control を返し忘れたルートが、既定の 24 時間キャッシュされる。
+  ordered_cache_behavior {
+    path_pattern           = "/api/counter"
+    target_origin_id       = local.api_origin_id
+    viewer_protocol_policy = "https-only"
+    allowed_methods        = ["GET", "HEAD"]
+    cached_methods         = ["GET", "HEAD"]
+    cache_policy_id        = data.aws_cloudfront_cache_policy.caching_optimized.id
+    # origin_request_policy_id を付けない。キャッシュキーに入らない値をオリジンへ渡すと、1 人目の値で作った応答が全員に配られる。
+    response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security_headers.id
+  }
+
   ordered_cache_behavior {
     path_pattern               = "/api/*"
     target_origin_id           = local.api_origin_id

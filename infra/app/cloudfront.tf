@@ -43,6 +43,11 @@ resource "aws_cloudfront_distribution" "site" {
     origin_id   = local.api_origin_id
     domain_name = trimprefix(aws_apigatewayv2_api.api.api_endpoint, "https://")
 
+    custom_header {
+      name  = local.origin_verify_header
+      value = random_password.origin_verify[local.origin_verify_sent_version].result
+    }
+
     custom_origin_config {
       http_port              = 80
       https_port             = 443
@@ -59,6 +64,11 @@ resource "aws_cloudfront_distribution" "site" {
     compress                   = true
     cache_policy_id            = data.aws_cloudfront_cache_policy.caching_optimized.id
     response_headers_policy_id = data.aws_cloudfront_response_headers_policy.security_headers.id
+
+    function_association {
+      event_type   = "viewer-response"
+      function_arn = aws_cloudfront_function.csp.arn
+    }
   }
 
   ordered_cache_behavior {

@@ -10,6 +10,7 @@ locals {
     protocol         = "$context.protocol"
     responseLength   = "$context.responseLength"
     integrationError = "$context.integrationErrorMessage"
+    authorizerError  = "$context.authorizer.error"
   })
 }
 
@@ -30,6 +31,9 @@ resource "aws_apigatewayv2_route" "get_counter" {
   api_id    = aws_apigatewayv2_api.api.id
   route_key = "GET /api/counter"
   target    = "integrations/${aws_apigatewayv2_integration.api.id}"
+
+  authorization_type = "CUSTOM"
+  authorizer_id      = aws_apigatewayv2_authorizer.origin_verify.id
 }
 
 resource "aws_lambda_permission" "api_gateway" {

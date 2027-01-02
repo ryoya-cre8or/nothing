@@ -51,10 +51,10 @@ func TestHandle(t *testing.T) {
 		}
 	})
 
-	t.Run("カウンターの応答は、60 秒のあいだ使い回してよいと伝える", func(t *testing.T) {
+	t.Run("カウンターの応答は、CloudFront には 5 秒持たせ、ブラウザには持たせないと伝える", func(t *testing.T) {
 		res := getCounter(t, fixedTotal(0))
-		if got := res.Headers["Cache-Control"]; got != "max-age=60" {
-			t.Errorf("Cache-Control = %q, want max-age=60", got)
+		if got, want := res.Headers["Cache-Control"], "max-age=0, s-maxage=5"; got != want {
+			t.Errorf("Cache-Control = %q, want %q", got, want)
 		}
 	})
 

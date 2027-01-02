@@ -56,6 +56,23 @@ func (c *Client) Invoice(ctx context.Context, id string) (stripeevents.Invoice, 
 	}, nil
 }
 
+func (c *Client) Charge(ctx context.Context, id string) (stripeevents.Charge, error) {
+	api, err := c.api(ctx)
+	if err != nil {
+		return stripeevents.Charge{}, err
+	}
+
+	charge, err := api.V1Charges.Retrieve(ctx, id, nil)
+	if err != nil {
+		return stripeevents.Charge{}, fmt.Errorf("retrieve charge: %w", err)
+	}
+	return stripeevents.Charge{
+		ID:             charge.ID,
+		Currency:       string(charge.Currency),
+		AmountRefunded: charge.AmountRefunded,
+	}, nil
+}
+
 // 鍵を環境変数で受け取らない。環境変数は、関数の設定を読める人すべてに平文で見える。
 func (c *Client) api(ctx context.Context) (*stripe.Client, error) {
 	if c.connected != nil {

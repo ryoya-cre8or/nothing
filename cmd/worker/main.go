@@ -52,8 +52,10 @@ func main() {
 		log.Fatalf("load aws config: %v", err)
 	}
 
+	stripe := stripeapi.NewClient(ssm.NewFromConfig(cfg), apiKeyParameter)
 	lambda.Start(worker{notifications: stripeevents.Handler{
-		Invoices: stripeapi.NewClient(ssm.NewFromConfig(cfg), apiKeyParameter),
+		Invoices: stripe,
+		Charges:  stripe,
 		Ledger:   ledger.New(dynamodb.NewFromConfig(cfg), table),
 	}}.handle)
 }

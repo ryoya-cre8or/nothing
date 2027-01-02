@@ -72,6 +72,23 @@ data "aws_iam_policy_document" "ci_apply" {
   }
 
   statement {
+    sid = "ManageAppAlarms"
+    actions = [
+      "cloudwatch:DeleteAlarms",
+      "cloudwatch:PutMetricAlarm",
+      "cloudwatch:TagResource",
+      "cloudwatch:UntagResource",
+    ]
+    resources = ["arn:aws:cloudwatch:*:${local.account_id}:alarm:nothing-*"]
+  }
+
+  statement {
+    sid       = "ReadAlarms"
+    actions   = ["cloudwatch:DescribeAlarms", "cloudwatch:ListTagsForResource"]
+    resources = ["*"]
+  }
+
+  statement {
     sid       = "ManageAppBuckets"
     actions   = ["s3:*"]
     resources = ["arn:aws:s3:::nothing-app-*"]

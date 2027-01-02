@@ -54,6 +54,7 @@ data "aws_iam_policy_document" "ci_plan" {
     sid = "ReadAppConfig"
     actions = [
       "apigateway:GET",
+      "cloudfront:DescribeFunction",
       "cloudfront:Get*",
       "cloudfront:List*",
       "dynamodb:Describe*",
@@ -79,6 +80,13 @@ data "aws_iam_policy_document" "ci_plan" {
     sid       = "ReadAppBuckets"
     actions   = ["s3:Get*", "s3:List*"]
     resources = ["arn:aws:s3:::nothing-app-*"]
+  }
+
+  # /nothing/* に広げない。このロールは pull_request の実行から引き受けられ、決済の鍵も /nothing/ の下に置く。
+  statement {
+    sid       = "ReadOriginVerifyParameters"
+    actions   = ["ssm:GetParameter"]
+    resources = ["arn:aws:ssm:*:${local.account_id}:parameter/nothing/cloudfront/origin-verify/*"]
   }
 }
 

@@ -126,6 +126,24 @@ func TestRecordPaidInvoice(t *testing.T) {
 		}
 	})
 
+	t.Run("0 円の請求書も記録し、累計は変えない", func(t *testing.T) {
+		db, table := dynamotest.NewTable(t)
+		l := New(db, table)
+
+		free := first
+		free.AmountJPY = 0
+		counted, err := l.RecordPaidInvoice(ctx, free)
+		if err != nil {
+			t.Fatalf("err = %v", err)
+		}
+		if !counted {
+			t.Error("counted = false, want true")
+		}
+		if got := totalJPY(t, db, table); got != 0 {
+			t.Errorf("total = %d, want 0", got)
+		}
+	})
+
 	t.Run("請求書ごとに、額と顧客を残す", func(t *testing.T) {
 		db, table := dynamotest.NewTable(t)
 		if _, err := New(db, table).RecordPaidInvoice(ctx, first); err != nil {
@@ -165,4 +183,22 @@ func TestRecordPaidInvoice(t *testing.T) {
 			t.Error("counted = true, want false")
 		}
 	})
+
+	for name, broken := range map[string]PaidInvoice{
+		"イベントの ID が無い請求書は記録しない": {InvoiceID: "in_1", CustomerID: "cus_1", AmountJPY: 1000},
+		"請求書の ID が無い請求書は記録しない":  {EventID: "evt_1", CustomerID: "cus_1", AmountJPY: 1000},
+		"顧客の ID が無い請求書は記録しない":   {EventID: "evt_1", InvoiceID: "in_1", AmountJPY: 1000},
+		"額が負の請求書は記録しない":         {EventID: "evt_1", InvoiceID: "in_1", CustomerID: "cus_1", AmountJPY: -1},
+	} {
+		t.Run(name, func(t *testing.T) {
+			db, table := dynamotest.NewTable(t)
+
+			if _, err := New(db, table).RecordPaidInvoice(ctx, broken); err == nil {
+				t.Error("err = nil, want error")
+			}
+			if got := totalJPY(t, db, table); got != 0 {
+				t.Errorf("total = %d, want 0", got)
+			}
+		})
+	}
 }

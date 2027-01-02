@@ -19,9 +19,10 @@ const (
 	keyParameter = "/nothing/stripe/api-key"
 	testAPIKey   = "rk_test_not_a_real_key"
 
-	paidInvoice = `{"id":"in_1","object":"invoice","status":"paid","currency":"jpy","amount_paid":1000,"customer":"cus_1"}`
-	openInvoice = `{"id":"in_1","object":"invoice","status":"open","currency":"jpy","amount_paid":0,"customer":"cus_1"}`
-	stripeError = `{"error":{"type":"invalid_request_error","message":"No such invoice"}}`
+	paidInvoice    = `{"id":"in_1","object":"invoice","status":"paid","currency":"jpy","amount_paid":1000,"customer":"cus_1"}`
+	openInvoice    = `{"id":"in_1","object":"invoice","status":"open","currency":"jpy","amount_paid":0,"customer":"cus_1"}`
+	refundedCharge = `{"id":"ch_1","object":"charge","currency":"jpy","amount":1000,"amount_refunded":300,"refunded":false}`
+	stripeError    = `{"error":{"type":"invalid_request_error","message":"No such invoice"}}`
 )
 
 type parameterStore struct {
@@ -155,6 +156,35 @@ func TestInvoice(t *testing.T) {
 
 		if _, err := c.Invoice(ctx, "in_1"); err != nil {
 			t.Errorf("err = %v", err)
+		}
+	})
+}
+
+func TestCharge(t *testing.T) {
+	ctx := context.Background()
+
+	t.Run("Stripe の支払いから、通貨と返金の累計を読む", func(t *testing.T) {
+		f := &fakeStripe{status: http.StatusOK, body: refundedCharge}
+		c := clientAgainst(t, f, &parameterStore{value: testAPIKey})
+
+		got, err := c.Charge(ctx, "ch_1")
+		if err != nil {
+			t.Fatalf("err = %v", err)
+		}
+		want := stripeevents.Charge{ID: "ch_1", Currency: "jpy", AmountRefunded: 300}
+		if got != want {
+			t.Errorf("charge = %+v, want %+v", got, want)
+		}
+		if len(f.requests) != 1 || f.requests[0] != "GET /v1/charges/ch_1" {
+			t.Errorf("requests = %v, want [GET /v1/charges/ch_1]", f.requests)
+		}
+	})
+
+	t.Run("Stripe がエラーを返したら、失敗にする", func(t *testing.T) {
+		c := clientAgainst(t, &fakeStripe{status: http.StatusNotFound, body: stripeError}, &parameterStore{value: testAPIKey})
+
+		if _, err := c.Charge(ctx, "ch_missing"); err == nil {
+			t.Error("err = nil, want error")
 		}
 	})
 }

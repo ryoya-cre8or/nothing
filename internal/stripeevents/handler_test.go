@@ -28,10 +28,46 @@ func (s *stripeInvoices) Invoice(_ context.Context, id string) (Invoice, error) 
 	return s.invoice, s.err
 }
 
+const chargeRefundedNotification = `{
+	"id": "evt_5",
+	"object": "v2.core.event",
+	"type": "v1.charge.refunded",
+	"related_object": {"id": "ch_1", "type": "charge", "url": "/v1/charges/ch_1"}
+}`
+
+type stripeCharges struct {
+	charge  Charge
+	err     error
+	readIDs []string
+}
+
+func (s *stripeCharges) Charge(_ context.Context, id string) (Charge, error) {
+	s.readIDs = append(s.readIDs, id)
+	return s.charge, s.err
+}
+
+type syncedRefund struct {
+	chargeID    string
+	refundedJPY int64
+}
+
 type recorder struct {
 	alreadyCounted bool
 	err            error
 	recorded       []ledger.PaidInvoice
+	refunds        []syncedRefund
+}
+
+func (r *recorder) SyncRefund(ctx context.Context, chargeID string, refundedNow func(context.Context) (int64, error)) (int64, error) {
+	if r.err != nil {
+		return 0, r.err
+	}
+	now, err := refundedNow(ctx)
+	if err != nil {
+		return 0, err
+	}
+	r.refunds = append(r.refunds, syncedRefund{chargeID: chargeID, refundedJPY: now})
+	return now, nil
 }
 
 func (r *recorder) RecordPaidInvoice(_ context.Context, paid ledger.PaidInvoice) (bool, error) {
@@ -139,4 +175,68 @@ func TestHandle(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestHandleChargeRefunded(t *testing.T) {
+	ctx := context.Background()
+	refundedInJPY := Charge{ID: "ch_1", Currency: "jpy", AmountRefunded: 300}
+
+	t.Run("支払いが返金された通知が届くと、Stripe から取った返金の累計を台帳に渡す", func(t *testing.T) {
+		charges, rec := &stripeCharges{charge: refundedInJPY}, &recorder{}
+
+		if err := (Handler{Charges: charges, Ledger: rec}).Handle(ctx, []byte(chargeRefundedNotification)); err != nil {
+			t.Fatalf("err = %v", err)
+		}
+		if len(charges.readIDs) != 1 || charges.readIDs[0] != "ch_1" {
+			t.Errorf("read charges %v, want [ch_1]", charges.readIDs)
+		}
+		want := syncedRefund{chargeID: "ch_1", refundedJPY: 300}
+		if len(rec.refunds) != 1 || rec.refunds[0] != want {
+			t.Errorf("synced %+v, want [%+v]", rec.refunds, want)
+		}
+	})
+
+	t.Run("円でない支払いの返金は、換算せずに失敗にする", func(t *testing.T) {
+		rec := &recorder{}
+		h := Handler{Charges: &stripeCharges{charge: Charge{ID: "ch_1", Currency: "usd", AmountRefunded: 300}}, Ledger: rec}
+
+		if err := h.Handle(ctx, []byte(chargeRefundedNotification)); err == nil {
+			t.Error("err = nil, want error")
+		}
+		if len(rec.refunds) != 0 {
+			t.Errorf("synced %+v, want nothing", rec.refunds)
+		}
+	})
+
+	t.Run("Stripe から支払いを取れないときは、失敗を返して配り直しに任せる", func(t *testing.T) {
+		rec := &recorder{}
+		h := Handler{Charges: &stripeCharges{err: errors.New("stripe is down")}, Ledger: rec}
+
+		if err := h.Handle(ctx, []byte(chargeRefundedNotification)); err == nil {
+			t.Error("err = nil, want error")
+		}
+		if len(rec.refunds) != 0 {
+			t.Errorf("synced %+v, want nothing", rec.refunds)
+		}
+	})
+
+	t.Run("台帳がほかの処理と競合して書けなかったときは、失敗を返して配り直しに任せる", func(t *testing.T) {
+		h := Handler{Charges: &stripeCharges{charge: refundedInJPY}, Ledger: &recorder{err: ledger.ErrRefundChanged}}
+
+		if err := h.Handle(ctx, []byte(chargeRefundedNotification)); !errors.Is(err, ledger.ErrRefundChanged) {
+			t.Errorf("err = %v, want ErrRefundChanged", err)
+		}
+	})
+
+	t.Run("支払いの ID が無い通知は、失敗にする", func(t *testing.T) {
+		charges, rec := &stripeCharges{charge: refundedInJPY}, &recorder{}
+		body := `{"id":"evt_6","object":"v2.core.event","type":"v1.charge.refunded"}`
+
+		if err := (Handler{Charges: charges, Ledger: rec}).Handle(ctx, []byte(body)); err == nil {
+			t.Error("err = nil, want error")
+		}
+		if len(charges.readIDs) != 0 || len(rec.refunds) != 0 {
+			t.Errorf("read %v and synced %+v, want nothing", charges.readIDs, rec.refunds)
+		}
+	})
 }

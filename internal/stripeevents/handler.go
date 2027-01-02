@@ -12,6 +12,7 @@ import (
 
 const (
 	typeInvoicePaid     = "v1.invoice.paid"
+	typeChargeRefunded  = "v1.charge.refunded"
 	objectSnapshotEvent = "event"
 	currencyJPY         = "jpy"
 )
@@ -28,13 +29,25 @@ type InvoiceReader interface {
 	Invoice(ctx context.Context, id string) (Invoice, error)
 }
 
-type PaidInvoiceRecorder interface {
+type Charge struct {
+	ID             string
+	Currency       string
+	AmountRefunded int64
+}
+
+type ChargeReader interface {
+	Charge(ctx context.Context, id string) (Charge, error)
+}
+
+type Ledger interface {
 	RecordPaidInvoice(ctx context.Context, paid ledger.PaidInvoice) (counted bool, err error)
+	SyncRefund(ctx context.Context, chargeID string, refundedNow func(context.Context) (int64, error)) (subtractedJPY int64, err error)
 }
 
 type Handler struct {
 	Invoices InvoiceReader
-	Ledger   PaidInvoiceRecorder
+	Charges  ChargeReader
+	Ledger   Ledger
 }
 
 type notification struct {
@@ -63,6 +76,8 @@ func (h Handler) Handle(ctx context.Context, body []byte) error {
 	switch n.Type {
 	case typeInvoicePaid:
 		return h.invoicePaid(ctx, n)
+	case typeChargeRefunded:
+		return h.chargeRefunded(ctx, n)
 	default:
 		// 知らない種別を失敗にしない。失敗にすると配り直しのあと DLQ にたまり、本当の失敗が埋もれる。
 		log.Printf("ignored: event=%s type=%s", n.ID, n.Type)
@@ -97,5 +112,28 @@ func (h Handler) invoicePaid(ctx context.Context, n notification) error {
 		return err
 	}
 	log.Printf("invoice paid: event=%s invoice=%s counted=%t", n.ID, invoice.ID, counted)
+	return nil
+}
+
+func (h Handler) chargeRefunded(ctx context.Context, n notification) error {
+	if n.RelatedObject == nil || n.RelatedObject.ID == "" {
+		return fmt.Errorf("event %s lacks the id of its charge", n.ID)
+	}
+	chargeID := n.RelatedObject.ID
+
+	subtracted, err := h.Ledger.SyncRefund(ctx, chargeID, func(ctx context.Context) (int64, error) {
+		charge, err := h.Charges.Charge(ctx, chargeID)
+		if err != nil {
+			return 0, fmt.Errorf("read charge %s: %w", chargeID, err)
+		}
+		if charge.Currency != currencyJPY {
+			return 0, fmt.Errorf("charge %s is in %q, not in jpy", charge.ID, charge.Currency)
+		}
+		return charge.AmountRefunded, nil
+	})
+	if err != nil {
+		return err
+	}
+	log.Printf("charge refunded: event=%s charge=%s subtracted=%d", n.ID, chargeID, subtracted)
 	return nil
 }

@@ -30,10 +30,10 @@ data "aws_iam_policy_document" "worker" {
     resources = [aws_sqs_queue.stripe_events.arn]
   }
 
-  # dynamodb:* にしない。台帳がいま使うのは、項目を置くことと、累計に足すことだけ。
+  # dynamodb:* にしない。台帳がいま使うのは、項目を置くこと、累計に足すこと、返金の記録を読むことだけ。
   statement {
-    sid       = "WriteLedger"
-    actions   = ["dynamodb:PutItem", "dynamodb:UpdateItem"]
+    sid       = "ReadAndWriteLedger"
+    actions   = ["dynamodb:GetItem", "dynamodb:PutItem", "dynamodb:UpdateItem"]
     resources = [aws_dynamodb_table.main.arn]
   }
 

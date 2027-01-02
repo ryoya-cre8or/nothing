@@ -17,17 +17,18 @@ const eventRetention = 35 * 24 * time.Hour
 
 const notRecordedYet = "attribute_not_exists(pk)"
 
-type TransactWriter interface {
+type DB interface {
+	GetItem(ctx context.Context, in *dynamodb.GetItemInput, opts ...func(*dynamodb.Options)) (*dynamodb.GetItemOutput, error)
 	TransactWriteItems(ctx context.Context, in *dynamodb.TransactWriteItemsInput, opts ...func(*dynamodb.Options)) (*dynamodb.TransactWriteItemsOutput, error)
 }
 
 type Ledger struct {
-	db    TransactWriter
+	db    DB
 	table string
 	now   func() time.Time
 }
 
-func New(db TransactWriter, table string) Ledger {
+func New(db DB, table string) Ledger {
 	return Ledger{db: db, table: table, now: time.Now}
 }
 
@@ -74,7 +75,7 @@ func (l Ledger) RecordPaidInvoice(ctx context.Context, paid PaidInvoice) (counte
 			}},
 		},
 	})
-	if alreadyRecorded(err) {
+	if conditionFailed(err) {
 		return false, nil
 	}
 	if err != nil {
@@ -83,7 +84,7 @@ func (l Ledger) RecordPaidInvoice(ctx context.Context, paid PaidInvoice) (counte
 	return true, nil
 }
 
-func alreadyRecorded(err error) bool {
+func conditionFailed(err error) bool {
 	var canceled *types.TransactionCanceledException
 	if !errors.As(err, &canceled) {
 		return false

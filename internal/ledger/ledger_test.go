@@ -14,6 +14,10 @@ import (
 
 type unwritable struct{}
 
+func (unwritable) GetItem(context.Context, *dynamodb.GetItemInput, ...func(*dynamodb.Options)) (*dynamodb.GetItemOutput, error) {
+	return nil, errors.New("dynamodb is down")
+}
+
 func (unwritable) TransactWriteItems(context.Context, *dynamodb.TransactWriteItemsInput, ...func(*dynamodb.Options)) (*dynamodb.TransactWriteItemsOutput, error) {
 	return nil, errors.New("dynamodb is down")
 }

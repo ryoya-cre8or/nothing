@@ -11,6 +11,7 @@
 | `cmd/api` | API 用の Lambda |
 | `cmd/authorizer` | API の手前で呼び出し元を確かめる Lambda オーソライザー |
 | `cmd/webhook` | Stripe の Webhook を受け、署名を確かめてキューに入れる Lambda |
+| `cmd/worker` | キューから Stripe の通知を取り出し、支払いを台帳に記録する Lambda |
 | `web` | 画面のファイル |
 | `.github/workflows` | CI |
 

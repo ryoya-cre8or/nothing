@@ -18,3 +18,4 @@ build:
 	$(build_lambda) -o dist/api/bootstrap ./cmd/api
 	$(build_lambda) -o dist/authorizer/bootstrap ./cmd/authorizer
 	$(build_lambda) -o dist/webhook/bootstrap ./cmd/webhook
+	$(build_lambda) -o dist/worker/bootstrap ./cmd/worker
